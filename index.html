@@ -336,6 +336,9 @@
     .opt input:hover + span { border-color: var(--plum); }
     .opt input:checked + span { background: var(--plum); border-color: var(--plum); color: #fff; }
     .opt input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .opt input[type="checkbox"]:checked + span::before { content: "✓"; font-weight: 700; }
+    .bk-chosen { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin: 0 0 10px; font-size: 15px; line-height: 1.4; }
+    .bk-add { min-height: 44px; padding: 0; border: 0; background: none; color: var(--plum, currentColor); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .opts.col { display: grid; gap: 10px; }
     .opt-card { display: block; }
     .opt-card > span { display: grid; gap: 2px; width: 100%; padding: 14px 18px; border-radius: 14px; }
@@ -774,6 +777,8 @@
         'bk.s3': 'اليوم والوقت',
         'bk.s4': 'بياناتك',
         'bk.q1': 'عايزة تحجزي إيه؟',
+        'bk.multi': 'تقدري تختاري أكتر من علاج لنفس الزيارة.',
+        'bk.add': '+ إضافة علاج',
         'bk.q2': 'أنهي فرع أقرب ليكي؟',
         'bk.q3day': 'أنهي يوم؟',
         'bk.q3time': 'الوقت اللي يناسبك',
@@ -801,6 +806,7 @@
         'bk.doneP': 'دوسي إرسال في واتساب، والعيادة هترد عليكي تأكد الميعاد.',
         'bk.m.hello': 'أهلاً، أحب أحجز ميعاد مع د. ميساء سالم.',
         'bk.m.svc': 'العلاج',
+        'bk.m.svcs': 'العلاجات',
         'bk.m.branch': 'الفرع',
         'bk.m.day': 'اليوم',
         'bk.m.time': 'الوقت المناسب',
@@ -926,6 +932,8 @@
         'bk.s3': 'Day & time',
         'bk.s4': 'Your details',
         'bk.q1': 'What would you like to book?',
+        'bk.multi': 'You can choose more than one for the same visit.',
+        'bk.add': '+ Add a treatment',
         'bk.q2': 'Which clinic is closer to you?',
         'bk.q3day': 'Which day?',
         'bk.q3time': 'The time that suits you',
@@ -953,6 +961,7 @@
         'bk.doneP': 'Press send in WhatsApp, and the clinic will reply to confirm your time.',
         'bk.m.hello': 'Hello, I would like to book an appointment with Dr. Maysaa Salem.',
         'bk.m.svc': 'Treatment',
+        'bk.m.svcs': 'Treatments',
         'bk.m.branch': 'Clinic',
         'bk.m.day': 'Day',
         'bk.m.time': 'Preferred time',
@@ -1349,13 +1358,14 @@
       const finalLabel = box.querySelector('[data-bk-final-label]');
       const doneClose = box.querySelector('[data-bk-done]');
       const L = () => (root.lang === 'en' ? 'en' : 'ar');
-      const BK_M = { 'bk.q1': 'عايز تحجز إيه؟', 'bk.q2': 'أنهي فرع أقرب ليك؟', 'bk.send': 'ابعت الحجز على واتساب', 'bk.again': 'افتح واتساب تاني', 'bk.final': 'هيتفتح واتساب برسالة فيها كل التفاصيل دي. الميعاد بيتأكد لما العيادة ترد عليك، والموقع مش بيحفظ أي حاجة من اللي كتبته.', 'bk.err1': 'اختار العلاج عشان نكمل.', 'bk.err2': 'اختار الفرع.', 'bk.err3': 'اختار اليوم والوقت.', 'bk.err3t': 'اختار الوقت.', 'bk.err4': 'اكتب اسمك.', 'bk.doneP': 'دوس إرسال في واتساب، والعيادة هترد عليك تأكد الميعاد.' }; /* Arabic for men (men's laser bookings) */
-      const tr = (k) => (L() === 'ar' && S.service === 'laser-m' && BK_M[k]) || I18N[L()][k];
+      const BK_M = { 'bk.q1': 'عايز تحجز إيه؟', 'bk.multi': 'تقدر تختار أكتر من علاج لنفس الزيارة.', 'bk.q2': 'أنهي فرع أقرب ليك؟', 'bk.send': 'ابعت الحجز على واتساب', 'bk.again': 'افتح واتساب تاني', 'bk.final': 'هيتفتح واتساب برسالة فيها كل التفاصيل دي. الميعاد بيتأكد لما العيادة ترد عليك، والموقع مش بيحفظ أي حاجة من اللي كتبته.', 'bk.err1': 'اختار العلاج عشان نكمل.', 'bk.err2': 'اختار الفرع.', 'bk.err3': 'اختار اليوم والوقت.', 'bk.err3t': 'اختار الوقت.', 'bk.err4': 'اكتب اسمك.', 'bk.doneP': 'دوس إرسال في واتساب، والعيادة هترد عليك تأكد الميعاد.' }; /* Arabic for men (men's laser bookings) */
+      const BK_MALE = ['laser-m']; /* services booked by men: the Arabic flow then speaks to a man */
+      const tr = (k) => (L() === 'ar' && S.services.some((id) => BK_MALE.includes(id)) && BK_M[k]) || I18N[L()][k];
       const pad = (v) => String(v).padStart(2, '0');
       const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
       const fromIso = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
       const fmt = (d, o) => new Intl.DateTimeFormat(L() === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', o).format(d);
-      const S = { step: 1, service: null, concern: null, branch: null, day: null, time: null, name: '', note: '', done: false };
+      const S = { step: 1, services: [], concern: null, branch: null, day: null, time: null, name: '', note: '', done: false };
       let opener = null;
 
       const slots = (dayIso) => { const now = new Date(); return iso(now) === dayIso ? SLOTS.filter((h) => h >= now.getHours() + 2) : SLOTS.slice(); };
@@ -1365,23 +1375,24 @@
         return out;
       }
       const timeText = (v) => v === 'any' ? tr('bk.anyTime') : (((+v + 11) % 12) + 1) + ':00 ' + (L() === 'ar' ? (+v < 12 ? 'ص' : 'م') : (+v < 12 ? 'am' : 'pm'));
-      const svc = () => SV.find((s) => s.id === S.service);
+      const svcs = () => S.services.map((id) => SV.find((s) => s.id === id)).filter(Boolean);
       const branch = () => BR.find((b) => b.id === S.branch);
       function svcText() {
-        const s = svc(); if (!s) return '';
+        return svcs().map((s) => {
         let t = strip(s.n[L()]);
         const f = s.id === 'consult' && S.concern && FINDER.find((x) => x.id === S.concern);
         if (f) t += ' (' + strip(f[L()]) + ')';
         return t;
+        }).join(L() === 'ar' ? '، ' : ', ');
       }
       const dayText = () => S.day ? fmt(fromIso(S.day), { weekday: 'long', day: 'numeric', month: 'long' }) : '';
-      const ok = { 1: () => !!svc(), 2: () => !!branch(), 3: () => !!S.day && !!S.time, 4: () => S.name.trim().length >= 2 };
+      const ok = { 1: () => svcs().length > 0, 2: () => !!branch(), 3: () => !!S.day && !!S.time, 4: () => S.name.trim().length >= 2 };
       const reach = (n) => { for (let i = 1; i < n; i++) if (!ok[i]()) return false; return true; };
       const firstOpen = () => { for (let i = 1; i <= 3; i++) if (!ok[i]()) return i; return 4; };
 
       function message() {
         const b = branch(), l = L();
-        const lines = [tr('bk.m.hello'), '', tr('bk.m.svc') + ': ' + svcText(), tr('bk.m.branch') + ': ' + strip(b.n[l]) + ' (' + strip(b.a[l]) + ')',
+        const lines = [tr('bk.m.hello'), '', tr(svcs().length > 1 ? 'bk.m.svcs' : 'bk.m.svc') + ': ' + svcText(), tr('bk.m.branch') + ': ' + strip(b.n[l]) + ' (' + strip(b.a[l]) + ')',
           tr('bk.m.day') + ': ' + dayText(), tr('bk.m.time') + ': ' + timeText(S.time), tr('bk.m.name') + ': ' + S.name.trim()];
         if (S.note.trim()) lines.push(tr('bk.m.note') + ': ' + S.note.trim());
         lines.push('', tr('bk.m.src'));
@@ -1389,24 +1400,28 @@
       }
       const waHref = () => 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(message());
 
-      const opt = (name, value, checked, inner, cls) => '<label class="opt' + (cls ? ' ' + cls : '') + '"><input type="radio" name="' + name + '" value="' + value + '"' + (checked ? ' checked' : '') + '><span>' + inner + '</span></label>';
+      const opt = (name, value, checked, inner, cls, type) => '<label class="opt' + (cls ? ' ' + cls : '') + '"><input type="' + (type || 'radio') + '" name="' + name + '" value="' + value + '"' + (checked ? ' checked' : '') + '><span>' + inner + '</span></label>';
+
+      /* What is chosen so far, with a way back to step 1 to add another treatment to the same visit */
+
+      const chosen = () => '<p class="bk-chosen"><span>' + esc(svcText()) + '</span><button type="button" class="bk-add" data-bk-go="1">' + tr('bk.add') + '</button></p>';
       const q = (key, id) => '<p class="bk-q" id="' + (id || 'bk-q') + '" tabindex="-1">' + tr(key) + '</p>';
 
       function stepHtml() {
         const l = L();
         if (S.done) return '<div class="bk-done">' + q('bk.doneT') + '<p>' + tr('bk.doneP') + '</p></div>';
         if (S.step === 1) {
-          return '<fieldset aria-labelledby="bk-q">' + q('bk.q1') + BK_GROUPS.map((g) => '<div class="bk-group"><p class="bk-gh">' + g[l] + '</p><div class="opts">' +
-            SV.filter((s) => s.g === g.id).map((s) => opt('bk-svc', s.id, S.service === s.id, (s.c || s.n)[l])).join('') + '</div></div>').join('') + '</fieldset>';
+          return '<fieldset aria-labelledby="bk-q">' + q('bk.q1') + '<p class="hint bk-multi">' + tr('bk.multi') + '</p>' + BK_GROUPS.map((g) => '<div class="bk-group"><p class="bk-gh">' + g[l] + '</p><div class="opts">' +
+            SV.filter((s) => s.g === g.id).map((s) => opt('bk-svc', s.id, S.services.includes(s.id), (s.c || s.n)[l], '', 'checkbox')).join('') + '</div></div>').join('') + '</fieldset>';
         }
         if (S.step === 2) {
-          return '<fieldset aria-labelledby="bk-q">' + q('bk.q2') + '<div class="opts col">' +
+          return chosen() + '<fieldset aria-labelledby="bk-q">' + q('bk.q2') + '<div class="opts col">' +
             BR.map((b) => opt('bk-br', b.id, S.branch === b.id, '<b>' + b.n[l] + '</b><small>' + b.a[l] + '</small>', 'opt-card')).join('') + '</div></fieldset>';
         }
         if (S.step === 3) {
           const today = iso(new Date());
           const tomorrow = iso(new Date(Date.now() + 864e5));
-          return '<fieldset aria-labelledby="bk-q">' + q('bk.q3day') + '<div class="days">' + days().map((d) => {
+          return chosen() + '<fieldset aria-labelledby="bk-q">' + q('bk.q3day') + '<div class="days">' + days().map((d) => {
             const v = iso(d);
             const top = v === today ? tr('bk.today') : v === tomorrow ? tr('bk.tomorrow') : fmt(d, { weekday: l === 'ar' ? 'long' : 'short' });
             return opt('bk-day', v, S.day === v, '<small>' + top + '</small><b>' + d.getDate() + '</b><small>' + fmt(d, { month: 'short' }) + '</small>', 'day');
@@ -1448,8 +1463,8 @@
 
       function open(pre, from) {
         opener = from || null;
-        if (S.done) { S.service = S.concern = S.branch = S.day = S.time = null; S.note = ''; }
-        if (pre.service && SV.some((s) => s.id === pre.service)) { S.service = pre.service; S.concern = pre.service === 'consult' ? (pre.concern || null) : null; }
+        if (S.done) { S.services = []; S.concern = S.branch = S.day = S.time = null; S.note = ''; }
+        if (pre.service && SV.some((s) => s.id === pre.service)) { S.services = [pre.service]; S.concern = pre.service === 'consult' ? (pre.concern || null) : null; }
         if (pre.branch && BR.some((b) => b.id === pre.branch)) S.branch = pre.branch;
         S.done = false; S.step = firstOpen(); err.textContent = '';
         box.hidden = false; document.body.style.overflow = 'hidden';
@@ -1468,7 +1483,13 @@
       });
       box.addEventListener('change', (e) => {
         const t = e.target;
-        if (t.name === 'bk-svc') { S.service = t.value; if (t.value !== 'consult') S.concern = null; }
+        if (t.name === 'bk-svc') {
+          S.services = [...box.querySelectorAll('input[name="bk-svc"]:checked')].map((i) => i.value);
+          if (!S.services.includes('consult')) S.concern = null;
+          const q1 = box.querySelector('#bk-q'), mh = box.querySelector('.bk-multi');
+          if (q1 && S.step === 1) q1.textContent = tr('bk.q1');
+          if (mh) mh.textContent = tr('bk.multi');
+        }
         if (t.name === 'bk-br') S.branch = t.value;
         if (t.name === 'bk-day') { S.day = t.value; if (S.time && S.time !== 'any' && !slots(S.day).includes(+S.time)) S.time = null; renderTimes(); }
         if (t.name === 'bk-time') S.time = t.value;
